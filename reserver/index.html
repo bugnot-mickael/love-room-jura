@@ -224,6 +224,41 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
         <div id="apartmentIframeAll">
 <script type="text/javascript" src="https://login.smoobu.com/js/Settings/BookingToolIframe.js"></script>
 <script>BookingToolIframe.initialize({"url": "https://login.smoobu.com/fr/booking-tool/iframe/1614841", "baseUrl": "https://login.smoobu.com", "target": "#apartmentIframeAll"})</script>
+<script>
+(function(){
+  try{
+    var box=document.getElementById('apartmentIframeAll');
+    if(!box||!window.MutationObserver)return;
+    var lastH=0,timer=null;
+    function autoriser(f){
+      try{
+        var a=f.getAttribute('allow')||'';
+        if(a.indexOf('payment')===-1){
+          f.setAttribute('allow',(a?a+'; ':'')+'payment *');
+          if(!f.dataset.rechargé){f.dataset.rechargé='1';var u=f.getAttribute('src');if(u){f.setAttribute('src',u);}}
+        }
+      }catch(e){}
+    }
+    function remonter(){
+      try{
+        var f=box.querySelector('iframe');if(!f)return;
+        autoriser(f);
+        var h=f.offsetHeight;
+        var delta=Math.abs(h-lastH);
+        var haut=f.getBoundingClientRect().top;
+        if(lastH&&delta>120&&haut<60){
+          var y=window.pageYOffset+haut-90;
+          window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+        }
+        lastH=h;
+      }catch(e){}
+    }
+    new MutationObserver(function(){
+      clearTimeout(timer);timer=setTimeout(remonter,350);
+    }).observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['style','height']});
+  }catch(e){}
+})();
+</script>
 </div>
       </div>
 
